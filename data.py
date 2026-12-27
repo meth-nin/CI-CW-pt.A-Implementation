@@ -2,8 +2,9 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 
-RAW = Path("data/autos.csv")
-OUT = Path("data/cars_clean.parquet")
+ROOT = Path(__file__).resolve().parent
+RAW = ROOT / "data" / "autos.csv"
+OUT = ROOT / "data" / "cars_clean.parquet"
 
 TRANSLATE = {
     "vehicleType": {"limousine": "sedan", "kleinwagen": "small_car", "kombi": "estate",
@@ -61,19 +62,31 @@ def load_and_clean(raw_path=RAW):
     counts = df.model.value_counts()
     df.loc[df.model.isin(counts[counts < 30].index), "model"] = "other"
 
+    #reposted ads = the same car listed again
+    #merge each group into one car first time it appeared to last time it was seen
+    key = ["name", "price", "kilometer", "age_years", "brand", "model", "power_ps"]
+    n_before = len(df)
+    df = df.sort_values("dateCreated")
+    agg = df.groupby(key, observed=True, sort=False).agg(
+        first_created=("dateCreated", "min"), last_seen=("lastSeen", "max"))
+    df = df.drop_duplicates(key, keep="last").merge(agg, on=key, how="left")
+    df["dateCreated"] = df.first_created
+    df["duration_days"] = (df.last_seen - df.first_created).dt.total_seconds() / 86400
+    df["sold"] = (df.last_seen < crawl_end - pd.Timedelta(days=1)).astype(int)
+    log.append((f"reposts merged ({n_before - len(df):,} copies)", len(df)))
+
     keep = ["name"] + FEATURES_CAT + FEATURES_NUM + ["price", "duration_days", "sold", "dateCreated"]
     df = df[keep].reset_index(drop=True)
     for c in FEATURES_CAT:
         df[c] = df[c].astype("category")
     return df, log, crawl_start, crawl_end
 
-
 if __name__ == "__main__":
     df, log, cs, ce = load_and_clean()
     print("Cleaning log:")
     for label, n in log:
         print(f"  {label:<35} {n:>8,}")
-    print(f"\nCrawl window: {cs.date()} -> {ce}")
+    print(f"\nCrawl window: {cs.date()} to {ce}")
     print(f"Final cars: {len(df):,}  |  brands {df.brand.nunique()}  models {df.model.nunique()}")
     print(f"Price EUR: median {df.price.median():,.0f}  mean {df.price.mean():,.0f}")
     print(f"Days online: median {df.duration_days.median():.1f}  |  sold (observed) {df.sold.mean():.1%}, still online (censored) {1-df.sold.mean():.1%}")
