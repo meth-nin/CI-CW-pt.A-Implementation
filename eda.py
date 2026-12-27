@@ -9,12 +9,11 @@ from lifelines import KaplanMeierFitter
 ROOT = Path(__file__).resolve().parent
 FIG = ROOT / "reports" / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
-
 plt.rcParams.update({
-    "figure.dpi": 120,
-    "axes.spines.top": False,
+    "figure.dpi": 120, 
+    "axes.spines.top": False, 
     "axes.spines.right": False
-})
+    })
 
 def save(name):
     plt.tight_layout()
@@ -22,13 +21,8 @@ def save(name):
     plt.close()
     print("saved", name)
 
-
 raw = pd.read_csv(ROOT / "data" / "autos.csv", encoding="latin-1", usecols=["price", "yearOfRegistration", "powerPS"])
-try:
-    df = pd.read_parquet(ROOT / "data" / "cars_clean.parquet")
-except ImportError:  #no working parquet engine (e.g. pyarrow blocked) -> rebuild from raw
-    from data import load_and_clean
-    df = load_and_clean(ROOT / "data" / "autos.csv")[0]
+df = pd.read_parquet(ROOT / "data" / "cars_clean.parquet")
 
 #raw junk = share of raw listings each filter catches
 checks = {
@@ -94,15 +88,17 @@ ax[1].set_xlabel("Days"); ax[1].set_ylabel("Share of cars still unsold"); ax[1].
 ax[1].set_title(f"Deleting censored cars makes cars look faster\nKM median {km.median_survival_time_:.1f} d vs naive {naive.median():.1f} d")
 save("05_time_to_sell_censoring.png")
 
-#Price vs selling speed within the same car type
-grp = df.groupby(["brand", "model"], observed=True).price.transform("median")
-d = df.assign(rel=df.price / grp)
+#price vs selling speed within the same car type compare each car with near identical cars
+d = df.assign(age=df.age_years.round(), km_band=pd.cut(df.kilometer, [0, 50e3, 100e3, 125e3, 150e3]))
+g = d.groupby(["brand", "model", "age", "km_band"], observed=True).price
+d = d.assign(rel=d.price / g.transform("median"), n=g.transform("size"))
+d = d[d.n >= 20]
 d["band"] = pd.cut(d.rel, [0, 0.7, 0.9, 1.1, 1.3, 10], labels=["<70%", "70-90%", "90-110%", "110-130%", ">130%"])
 fig, ax = plt.subplots(figsize=(7, 3.6))
 for band, c in zip(d.band.cat.categories, plt.cm.viridis(np.linspace(0.1, 0.9, 5))):
     sub = d[d.band == band]
-    KaplanMeierFitter().fit(sub.duration_days, sub.sold, label=f"{band} of model median").plot_survival_function(ax=ax, ci_show=False, color=c)
+    KaplanMeierFitter().fit(sub.duration_days, sub.sold, label=f"{band} of similar cars' median (n={len(sub):,})").plot_survival_function(ax=ax, ci_show=False, color=c)
 ax.set_xlabel("Days"); ax.set_ylabel("Share still unsold")
-ax.set_title("Price relative to similar cars vs time to sell")
+ax.set_title("Priced above similar cars (same model, age, km) -> sells slower")
 ax.legend(fontsize=8)
 save("06_price_vs_time_to_sell.png")
