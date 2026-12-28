@@ -1,0 +1,49 @@
+{
+  "greedy": {
+    "bids_placed": 17,
+    "exp_profit_eur": 10363,
+    "cvar10_profit_eur": -712,
+    "exp_capital_k_eur_days": 1871.9,
+    "exp_cars_won": 5.4,
+    "exp_spend_eur": 102633,
+    "p_over_budget": 0.074,
+    "p_over_capacity": 0.0
+  },
+  "n_front": 200,
+  "n_feasible_fresh": 200,
+  "picks": {
+    "highest profit": {
+      "plan_id": 0.0,
+      "bids_placed": 33.0,
+      "exp_profit_eur": 13472.0,
+      "cvar10_profit_eur": 1900.0,
+      "exp_capital_k_eur_days": 1505.7,
+      "exp_cars_won": 6.4,
+      "exp_spend_eur": 89092.0,
+      "p_over_budget": 0.038,
+      "p_over_capacity": 0.0
+    },
+    "safest (best CVaR10)": {
+      "plan_id": 4.0,
+      "bids_placed": 33.0,
+      "exp_profit_eur": 13341.0,
+      "cvar10_profit_eur": 2068.0,
+      "exp_capital_k_eur_days": 1494.5,
+      "exp_cars_won": 6.4,
+      "exp_spend_eur": 87941.0,
+      "p_over_budget": 0.038,
+      "p_over_capacity": 0.0
+    },
+    "knee (best balance)": {
+      "plan_id": 86.0,
+      "bids_placed": 34.0,
+      "exp_profit_eur": 9121.0,
+      "cvar10_profit_eur": 697.0,
+      "exp_capital_k_eur_days": 882.6,
+      "exp_cars_won": 4.6,
+      "exp_spend_eur": 54872.0,
+      "p_over_budget": 0.0,
+      "p_over_capacity": 0.0
+    }
+  }
+}

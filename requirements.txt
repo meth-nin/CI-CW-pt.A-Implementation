@@ -3,3 +3,8 @@ numpy
 pyarrow
 matplotlib
 lifelines
+scikit-learn
+lightgbm
+pymoo
+streamlit
+joblib
