@@ -5,8 +5,7 @@ import joblib
 
 from time_model import design
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent if HERE.name == "src" else HERE
+ROOT = Path(__file__).resolve().parent
 DATA, MODELS = ROOT / "data", ROOT / "models"
 
 LOT_SIZE = 200
