@@ -1,0 +1,6 @@
+scenario,ga_best_profit,greedy_profit,greedy_p_over_budget
+"base (0.85, info 0.3)",12260.676373412844,10363,0.074
+rivals bid 80%,19440.776500598808,15143,0.052
+rivals bid 90%,7517.8165857554095,6960,0.026
+rivals see no true value (info 0),19141.385875610395,13824,0.09
+rivals see more (info 0.5),11297.831573193598,9461,0.058
