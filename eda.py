@@ -17,7 +17,7 @@ plt.rcParams.update({
 
 def save(name):
     plt.tight_layout()
-    plt.savefig(FIG / name, dpi=150)
+    plt.savefig(FIG / name, dpi=150, bbox_inches="tight")
     plt.close()
     print("saved", name)
 
@@ -36,7 +36,7 @@ ax.barh(list(checks)[::-1], [v * 100 for v in list(checks.values())[::-1]], colo
 for i, v in enumerate(list(checks.values())[::-1]):
     ax.text(v * 100 + 0.2, i, f"{v:.1%}", va="center")
 ax.set_xlabel("% of raw listings (371,528)")
-ax.set_title(f"Raw data problems: max price EUR {raw.price.max():,}, years {raw.yearOfRegistration.min()}-{raw.yearOfRegistration.max()}")
+ax.set_title(f"Raw data problems:\nmax price EUR {raw.price.max():,}, years {raw.yearOfRegistration.min()}-{raw.yearOfRegistration.max()}")
 save("01_raw_junk.png")
 
 #clean price distribution
@@ -71,7 +71,7 @@ ax.hlines(y, top.p10, top.p90, color="#2a6f97", lw=6, alpha=0.4)
 ax.plot(top.p50, y, "o", color="#2a6f97")
 ax.set_yticks(y); ax.set_yticklabels(labels, fontsize=8)
 ax.set_xlabel("Price (EUR): dot = median, bar = 10th-90th percentile")
-ax.set_title("Same model, same age, very different prices -> predict a range, not one number")
+ax.set_title("Same model, same age, very different prices\n-> predict a range, not one number")
 save("04_same_car_spread.png")
 
 #time online + censoring

@@ -87,7 +87,7 @@ def plot_tuning(e3):
         a.set_title(p); a.set_ylim(lo, hi)
     ax[0].set_ylabel("Hypervolume (mean +/- std)")
     fig.suptitle(f"Parameter tuning at an equal budget of {POP * GEN:,} evaluations (default: 100, 2, 0.9)")
-    fig.tight_layout(rect=(0, 0, 1, 0.93)); plt.savefig(FIG / "10_parameter_tuning.png", dpi=150); plt.close()
+    fig.tight_layout(); plt.savefig(FIG / "10_parameter_tuning.png", dpi=150, bbox_inches="tight"); plt.close()
 
 if __name__ == "__main__":
     T0 = time.time()
@@ -123,7 +123,7 @@ if __name__ == "__main__":
     ax[1].axhline(greedy_in["exp_profit_eur"], color=GREY, ls="--", label="greedy baseline")
     ax[1].set_xlabel("Generation"); ax[1].set_ylabel("Expected profit, optimisation weeks (EUR)")
     ax[1].set_title("Best profit per generation (in-sample; both lines\non the same 200 weeks)"); ax[1].legend()
-    plt.tight_layout(); plt.savefig(FIG / "07_convergence.png", dpi=150); plt.close()
+    plt.tight_layout(); plt.savefig(FIG / "07_convergence.png", dpi=150, bbox_inches="tight"); plt.close()
 
     #Pareto front figures
     X, F = feasible_front(res)
@@ -141,7 +141,7 @@ if __name__ == "__main__":
                   color=RED, label="greedy baseline", zorder=3)
     ax[1].set_xlabel("Capital tied up (k EUR x days)"); ax[1].set_ylabel("Expected profit (EUR / week)")
     ax[1].set_title("Profit vs capital: more profit needs more capital"); ax[1].legend(loc="lower right")
-    plt.tight_layout(); plt.savefig(FIG / "08_pareto_front.png", dpi=150); plt.close()
+    plt.tight_layout(); plt.savefig(FIG / "08_pareto_front.png", dpi=150, bbox_inches="tight"); plt.close()
 
     #E2 algorithm comparison
     print("E2 algorithms")
@@ -172,7 +172,7 @@ if __name__ == "__main__":
     ax[0].set_title(f"Same budget ({POP * GEN:,} evaluations), {len(SEEDS)} seeds each")
     m = e2.groupby("algorithm").best_profit_oos.mean()
     ax[1].set_title(f"Best profit: NSGA-II EUR {m['NSGA-II']:,.0f}, random EUR {m['Random search']:,.0f},\ngreedy EUR {greedy_oos['exp_profit_eur']:,.0f}")
-    plt.tight_layout(); plt.savefig(FIG / "09_algorithm_comparison.png", dpi=150); plt.close()
+    plt.tight_layout(); plt.savefig(FIG / "09_algorithm_comparison.png", dpi=150, bbox_inches="tight"); plt.close()
 
     #E3 parameter tuning
     print("E3 parameter tuning")
@@ -214,9 +214,9 @@ if __name__ == "__main__":
     ax.set_xticks(x); ax.set_xticklabels([f"lot {s}" for s in e4.lot_seed])
     ax.set_ylabel("Expected profit, fresh weeks (EUR / week)")
     wins = int((e4.ga_best_profit > e4.greedy_profit).sum())
-    ax.set_title(f"GA beats greedy on {wins}/{len(e4)} lots: {e4.ga_gain_pct.mean():+.0f}% on average; "
+    ax.set_title(f"GA beats greedy on {wins}/{len(e4)} lots: {e4.ga_gain_pct.mean():+.0f}% on average;\n"
                  f"greedy breaks the budget rule on {(e4.greedy_p_over_budget > 0.05).sum()}/{len(e4)}"); ax.legend()
-    plt.tight_layout(); plt.savefig(FIG / "11_robustness_lots.png", dpi=150); plt.close()
+    plt.tight_layout(); plt.savefig(FIG / "11_robustness_lots.png", dpi=150, bbox_inches="tight"); plt.close()
 
     #E5 sensitivity to the competitor assumption
     print("E5 sensitivity")
@@ -240,8 +240,8 @@ if __name__ == "__main__":
     ax.set_yticks(y); ax.set_yticklabels(e5.scenario)
     ax.set_xlabel("Expected profit, fresh weeks (EUR / week)")
     lead = int((e5.ga_best_profit > e5.greedy_profit).sum())
-    ax.set_title(f"Profit depends on the rival assumption; GA leads greedy in {lead}/{len(e5)} scenarios")
+    ax.set_title(f"Profit depends on the rival assumption;\nGA leads greedy in {lead}/{len(e5)} scenarios")
     ax.legend(loc="lower right")
-    plt.tight_layout(); plt.savefig(FIG / "12_sensitivity.png", dpi=150); plt.close()
+    plt.tight_layout(); plt.savefig(FIG / "12_sensitivity.png", dpi=150, bbox_inches="tight"); plt.close()
 
     print(f"\nAll experiments done in {(time.time() - T0) / 60:.1f} min. CSVs in results/, figures 07-12 in reports/figures/")
