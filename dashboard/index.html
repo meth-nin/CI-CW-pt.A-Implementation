@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auction Bidding Optimiser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Weekly auction: which cars to bid on, and how much</h1>
+    <p id="facts" class="sub"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="grid">
+    <div class="panel controls">
+      <h2>1 · Choose your trade-off</h2>
+      <div class="seg" role="tablist" aria-label="How to pick a plan">
+        <button id="mode-preset" class="on" type="button">Preset</button>
+        <button id="mode-floor" type="button">Bad-week floor</button>
+      </div>
+      <div id="preset-box">
+        <div class="presets">
+          <button type="button" data-preset="profit" class="on">Highest profit</button>
+          <button type="button" data-preset="safe">Safest</button>
+          <button type="button" data-preset="knee">Balanced</button>
+        </div>
+      </div>
+      <div id="floor-box" hidden>
+        <label for="floor">Worst-10% weeks must earn at least <b id="floor-val"></b></label>
+        <input id="floor" type="range">
+        <p id="floor-note" class="note"></p>
+      </div>
+      <p class="note">Or click any point on the Pareto front.</p>
+
+      <h2>2 · What this plan gives you</h2>
+      <div class="kpis" id="kpis"></div>
+      <p id="plan-note" class="note"></p>
+    </div>
+
+    <div class="panel charts">
+      <h2>The Pareto front: no other plan beats these on all three goals</h2>
+      <div class="fig" id="front-fig"><svg id="front" role="img" aria-label="Pareto front"></svg></div>
+      <div class="legend"><span><i class="dot pareto"></i>Pareto plan</span><span><i class="dot sel"></i>Your plan</span><span><i class="dot greedy"></i>Greedy rule</span></div>
+      <h3 id="hist-title"></h3>
+      <div class="fig short" id="hist-fig"><svg id="hist" role="img" aria-label="Weekly profit distribution"></svg></div>
+      <div class="legend"><span><i class="sq sel"></i>Your plan</span><span><i class="sq greedy-sq"></i>Greedy rule</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row">
+      <h2>3 · Bid sheet for the auctioneer</h2>
+      <button id="csv" type="button" class="primary">Download CSV</button>
+    </div>
+    <p id="sheet-note" class="note"></p>
+    <div class="scroll"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <details class="panel">
+    <summary>Assumptions behind these numbers</summary>
+    <table id="assump"></table>
+  </details>
+  <p class="foot">Every number is scored on 1,000 simulated auction weeks the optimiser never saw. Data: eBay Kleinanzeigen listings, Germany, 2016.</p>
+</main>
+<div id="tip" class="tip" hidden></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

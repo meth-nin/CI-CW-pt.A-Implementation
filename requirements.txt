@@ -6,5 +6,4 @@ lifelines
 scikit-learn
 lightgbm
 pymoo
-streamlit
 joblib
